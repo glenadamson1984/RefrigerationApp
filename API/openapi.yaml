@@ -1,0 +1,153 @@
+openapi: 3.0.0
+info:
+  title: Conex Mock API
+  version: 1.0.0
+servers:
+  - url: http://localhost:4010/api
+paths:
+  /devices:
+    get:
+      summary: List all devices
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Device"
+              examples:
+                sample:
+                  value:
+                    - id: "fridge_123"
+                      name: "Cold Room 1"
+                      status: "OK"
+                    - id: "fridge_456"
+                      name: "Cold Room 2"
+                      status: "ALARM"
+
+  /devices/{id}/telemetry:
+    get:
+      summary: Get telemetry for a device
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Telemetry"
+              example:
+                temperatureC: -2.5
+                powerKw: 0.42
+                doorOpen: false
+
+  /alarms:
+    get:
+      summary: Get all open alarms
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Alarm"
+              examples:
+                sample:
+                  value:
+                    - id: "alrm_1"
+                      deviceId: "fridge_456"
+                      type: "DOOR_OPEN"
+                      severity: "HIGH"
+                      startedAt: "2025-09-18T15:25:00Z"
+
+  /devices/{id}/commands:
+    post:
+      summary: Send command to device
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                command:
+                  type: string
+                  enum: [DEFROST_ON, DEFROST_OFF, SET_SETPOINT]
+                value:
+                  type: number
+              required: [command]
+            example:
+              command: DEFROST_ON
+      responses:
+        "200":
+          description: Command accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  cmdId:
+                    type: string
+              example:
+                cmdId: "cmd_123"
+
+components:
+  schemas:
+    Device:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "fridge_123"
+        name:
+          type: string
+          example: "Cold Room 1"
+        status:
+          type: string
+          example: "OK"
+    Telemetry:
+      type: object
+      properties:
+        temperatureC:
+          type: number
+          example: -2.5
+        powerKw:
+          type: number
+          example: 0.42
+        doorOpen:
+          type: boolean
+          example: false
+    Alarm:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "alrm_1"
+        deviceId:
+          type: string
+          example: "fridge_456"
+        type:
+          type: string
+          example: "DOOR_OPEN"
+        severity:
+          type: string
+          example: "HIGH"
+        startedAt:
+          type: string
+          format: date-time
+          example: "2025-09-18T15:25:00Z"
